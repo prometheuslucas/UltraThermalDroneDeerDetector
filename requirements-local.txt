@@ -1,0 +1,20 @@
+# Laptop: no CUDA GPU. For writing code, compile checks, and parameter counts
+# only - all training happens on the server (see requirements-server.txt).
+#
+# No +cu126 pins here: without Pascal hardware there is nothing to pin for, and
+# the plain PyPI wheels are CPU-only on this machine.
+#
+# ultralytics is held at the SAME version as the server so that model configs,
+# argument names, and defaults match what actually runs. Bump both together.
+
+torch==2.12.0
+torchvision==0.27.0
+ultralytics==8.4.128
+
+# Useful without a GPU:
+#   YOLO("yolo26n.yaml").info()      # layers / params / GFLOPs for the results table
+#   YOLO("yolo26n.yaml").train(data="data.yaml", epochs=1, imgsz=320, device="cpu")
+#
+# Model names carry no "v": yolo26n.pt / yolo26s.pt, NOT yolov26n.pt.
+# An unrecognised name is treated as a local path and fails with
+# FileNotFoundError rather than downloading.

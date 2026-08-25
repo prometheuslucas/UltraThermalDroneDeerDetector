@@ -1,0 +1,30 @@
+# Server: 8x Tesla P100-PCIE-16GB (sm_60 / Pascal), Ubuntu, Python 3.10
+#
+# DO NOT relax the +cu126 pins. Only PyTorch's CUDA 12.6 build line still ships
+# sm_60 kernels:
+#     cu126  -> {50, 60, 70, 75, 80, 86, 90}      <- has Pascal
+#     cu13x  -> {75, 80, 86, 90, 100, 120}        <- no Pascal
+# A bare `pip install torch` resolves to the 13.x line, where
+# torch.cuda.is_available() returns True but every kernel launch dies with
+# "no kernel image is available for execution on the device".
+#
+# --extra-index-url (not --index-url): --index-url would point everything at
+# PyTorch's index, where the ultralytics package does not exist.
+#
+# Python 3.10 keeps the whole cu126 ladder available (cp310 wheels exist for
+# torch 2.6.0 through 2.13.0 on cu126). Newer Pythons narrow it.
+
+--extra-index-url https://download.pytorch.org/whl/cu126
+
+torch==2.13.0+cu126
+torchvision==0.28.0+cu126
+ultralytics==8.4.128
+
+# Verify after install - all three must hold:
+#   python -c "import torch, ultralytics; print(torch.__version__, ultralytics.__version__); print(torch.cuda.get_arch_list())"
+#     -> 2.13.0+cu126
+#     -> 8.4.128
+#     -> sm_60 present in the arch list
+#
+# Then prove a kernel actually launches (is_available() alone is not enough):
+#   CUDA_VISIBLE_DEVICES=1 python -c "import torch; x=torch.randn(64,64,device='cuda'); print((x@x).sum().item())"
