@@ -133,3 +133,31 @@ the standard library are enough — `stdev` needs n>=2, so guard for n=1.
 
 Collect per run: variant, seed, params, mAP50, mAP50-95, precision, recall,
 wall-clock minutes (`time.time()` around `.train()`).
+
+## 6. Recipe alignment with the hand-written detector
+
+The detector's `config_server.yaml` and the Ultralytics defaults line up more
+closely than expected. Worth stating in the report, since it narrows what the
+A/B difference can be attributed to.
+
+| detector setting | Ultralytics | verdict |
+|---|---|---|
+| `epochs: 100` | `epochs=100` | match |
+| `patience: 12` | `patience=12` | match |
+| `early_stop_metric: ap` | fitness = `0.1*mAP50 + 0.9*mAP50-95` | close, see below |
+| `use_ema: true`, decay 0.999 | EMA on by default | match |
+| `val_max_detections: 300` | `max_det=300` | match |
+| `batch_size: 12` | default 16 | pick one, use it for BOTH variants |
+| `deterministic: false` | `deterministic=True` | Ultralytics is stricter |
+| `seed: 42` | `seed=` per run | arbitrary; only the count matters |
+
+**The early-stopping caveat.** Ultralytics does stop on an AP-based quantity, not
+on loss - but its fitness is weighted 0.9 toward mAP50-95, whereas the detector
+stops on AP@0.5. So the two are stopping on related but not identical signals.
+One sentence in the methodology section covers it.
+
+**Batch size.** The detector uses 12 because larger batches hit OOM on these
+P100s. Ultralytics' default is 16. Either is defensible; 64 is not - it risks
+OOM on the same hardware and is a deliberate departure from the out-of-the-box
+defaults the comparison is supposed to measure. Whatever is chosen must be
+identical across variants A and B, since it also changes the auto-scaled LR.

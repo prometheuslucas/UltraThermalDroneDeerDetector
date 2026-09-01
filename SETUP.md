@@ -24,7 +24,7 @@ The trap is that a bare `pip install torch` resolves to the newest CUDA line
 every kernel then dies with *no kernel image is available for execution on the
 device*. Always pass the cu126 index URL explicitly.
 
-## 2. Fresh venv — do not reuse the detector's
+## 2. Route A: fresh separate venv (clean-room; NOT what this server uses — see 2b)
 
 The pins live in `requirements-server.txt` — that file is the single source of
 truth, and it carries the reasoning as comments so nobody relaxes `+cu126` later.
@@ -55,6 +55,37 @@ Finally, a real kernel launch — `is_available()` lies, so actually compute som
 ```bash
 CUDA_VISIBLE_DEVICES=1 python -c "import torch; x=torch.randn(64,64,device='cuda'); print((x@x).sum().item())"
 ```
+
+## 2b. Which install route was actually used
+
+Two routes exist. **The one taken was B.**
+
+**A - clean separate venv** (`requirements-server.txt`). The right answer for
+anyone starting fresh with disk to spare. Not used here: the home quota could not
+hold a second ~6 GB copy of torch and the CUDA libraries, and the 843 MB torch
+wheel kept failing mid-download.
+
+**B - share the detector's venv** (`deer_env`), which already had the correct
+`torch 2.13.0+cu126`. Ultralytics only needs `torch>=1.8.0`, so nothing had to
+move. A constraints file keeps pip from touching what matters:
+
+```bash
+printf 'torch==2.13.0+cu126
+torchvision==0.28.0+cu126
+numpy==1.26.4
+' > ~/torch-pins.txt
+pip install --dry-run -c ~/torch-pins.txt ultralytics==8.4.128   # inspect first
+pip freeze > ~/detector-venv-backup.txt
+pip install --no-cache-dir -c ~/torch-pins.txt ultralytics==8.4.128
+pip check
+```
+
+The **numpy pin is the important one**: pip wanted 1.26.4 -> 2.2.6, a major
+release with a changed C ABI, inside the venv the hand-written detector runs in.
+`-c` is a *constraints* file - it caps versions without installing anything.
+
+`requirements-server.txt` is kept as the clean-room recipe, but is NOT what this
+server runs. Route B is specific to a shared, quota-limited account.
 
 ## 3. Pick a free GPU
 
