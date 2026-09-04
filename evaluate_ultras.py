@@ -1,0 +1,25 @@
+from pathlib import Path
+from ultralytics import YOLO
+import sys
+
+ROOT = Path(__file__).resolve().parent
+run = sys.argv[1]
+best = ROOT / "runs" / "detect" / "runs" / run / "weights" / "best.pt"
+
+metrics = YOLO(best).val(
+    data = ROOT / "data.yaml",
+    split = "test",
+    imgsz = 640,
+    save_json = True,
+)
+
+print(f"mAP50: {metrics.box.map50:.4f} \n"
+      f"precision: {metrics.box.mp:.4f} \n"
+      f"recall: {metrics.box.mr:.4f} \n"
+      f"per image metrics: {metrics.box.image_metrics} \n"
+      f"predictions saved to: {metrics.save_dir} \n")
+
+
+
+
+
