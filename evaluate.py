@@ -64,6 +64,14 @@ def load_ground_truth():
 
     Keyed on every image in the split, so images the model found nothing in
     still contribute their false negatives.
+
+    Deliberately does NOT clamp corners, unlike load_gt in export_predictions.py.
+    That one clamps because its output is a dump declaring a [0,1] contract;
+    this one feeds the metric path, and every number reported from it was
+    computed unclamped. A 1e-6 corner shift cannot move an IoU across 0.5, so
+    clamping here would buy nothing and cost exact reproducibility of past
+    results. The detector project makes the same split for the same reason -
+    do not "unify" these two loaders.
     """
     cfg = yaml.safe_load((ROOT / "data.yaml").read_text())
     img_dir = Path(cfg["path"]) / cfg["test"]
