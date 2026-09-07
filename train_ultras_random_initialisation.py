@@ -11,6 +11,7 @@ model.info()
 results = model.train(
     data= ROOT / "data.yaml",
     exist_ok = False,
+    workers = 2,
     epochs = 300,
     imgsz = 640,
     batch = 12,
