@@ -2,6 +2,7 @@
 runs/
 smoke/
 wandb/
+predictions/
 
 # Model weights: downloaded (yolo26n.pt) or produced by training (best.pt).
 # Never in git - they are large and reproducible from the pinned config.
