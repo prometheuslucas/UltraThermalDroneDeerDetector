@@ -15,7 +15,7 @@ pixel conversion is involved. GT is read from the label files as shipped.
 
 Usage:
     python export_predictions.py A_seed7 yolo26n-pretrained
-    -> predictions/bambi_frames/preds_yolo26n-pretrained_seed7.json
+    -> predictions/preds_yolo26n-pretrained_seed7.json
 """
 import json
 import re
@@ -89,7 +89,7 @@ def main():
             "pred": pred,
         })
 
-    out_dir = ROOT / "predictions" / "bambi_frames"
+    out_dir = ROOT / "predictions" 
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"preds_{variant}_seed{seed}.json"
     out.write_text(json.dumps({
