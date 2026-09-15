@@ -34,6 +34,12 @@ IOU_THR = 0.5
 _ROBOFLOW_SUFFIX_RE = re.compile(r"_jpg\.rf\.[A-Za-z0-9]+$", re.IGNORECASE)
 _FRAME_INDEX_RE = re.compile(r"-\d+$")
 _VLCSNAP_RE = re.compile(r"^(vlcsnap-\d{4}-\d{2}-\d{2})-", re.IGNORECASE)
+# BAMBI detection exports are named "<flight>_<frame>", e.g.
+# "152_14393_jpg.rf.HASH.jpg" -> "bambi_flight152". Copied from the detector's
+# data/splitter.py; without it every BAMBI Frames image is its own group.
+_BAMBI_EXPORT_RE = re.compile(
+    r"^(\d+)_\d+(?:_(?:jpe?g|png))?(?:\.rf(?:\.[A-Za-z0-9]+)?)?$",
+    re.IGNORECASE)
 
 
 def extract_group_key(filename: str) -> str:
@@ -46,6 +52,9 @@ def extract_group_key(filename: str) -> str:
     vlc = _VLCSNAP_RE.match(stem)
     if vlc:
         return vlc.group(1).lower()
+    bambi = _BAMBI_EXPORT_RE.match(stem)
+    if bambi:
+        return f"bambi_flight{int(bambi.group(1))}"
     stem = _ROBOFLOW_SUFFIX_RE.sub("", stem)   # drop "_jpg.rf.<hash>"
     stem = _FRAME_INDEX_RE.sub("", stem)       # drop the trailing "-113"
     return stem if stem else Path(filename).stem
