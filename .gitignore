@@ -4,6 +4,10 @@ smoke/
 wandb/
 predictions/
 
+# Copies of server run directories (Ultralytics runs, detector checkpoints,
+# logs, TensorBoard events). Backed up separately; far too large for git.
+server_runs_*/
+
 # Model weights: downloaded (yolo26n.pt) or produced by training (best.pt).
 # Never in git - they are large and reproducible from the pinned config.
 *.pt
@@ -20,6 +24,7 @@ nohup.out
 # split_manifest.json, so the images themselves do not belong in git.
 dataset/
 dataset_1class/
+bambi_frames/
 *.zip
 
 # --- python / env ---
@@ -32,6 +37,7 @@ venv/
 # Handoff prompt carried over from the detector project - reference material
 # for this repo, owned by the other one.
 ULTRALYTICS_HANDOFF.md
+HANDOFF.md
 
 # --- editors / OS ---
 .idea/
