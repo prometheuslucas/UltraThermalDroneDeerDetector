@@ -16,7 +16,7 @@ results = model.train(
     imgsz = 640,
     batch = 12,
     seed = seed,
-    patience = 50,
+    patience = 12,
     project = "runs", name = f"B_seed{seed}",
     pretrained = False
 )
