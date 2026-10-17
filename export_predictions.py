@@ -32,6 +32,8 @@ IMGSZ = 640
 # Low floor on purpose: the scorer sweeps thresholds itself, so anything cut
 # here is a point it can never recover. Not the 0.25 predict default.
 CONF_FLOOR = 0.05
+# Images per predict() call - see the comment in main().
+CHUNK = 32
 
 
 def load_gt(lab_dir, stem):
@@ -73,21 +75,27 @@ def main():
                    if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
 
     model = YOLO(find_best(run))
-    results = model.predict(paths, conf=CONF_FLOOR, imgsz=IMGSZ,
-                            stream=True, verbose=False)
 
     images = []
-    for path, r in zip(paths, results):
-        pred = [[round(x1, 6), round(y1, 6), round(x2, 6), round(y2, 6), round(c, 6)]
-                for (x1, y1, x2, y2), c in zip(r.boxes.xyxyn.tolist(),
-                                               r.boxes.conf.tolist())]
-        pred.sort(key=lambda b: -b[4])
-        images.append({
-            "name": path.name,
-            "group": extract_group_key(path.name),
-            "gt": load_gt(lab_dir, path.stem),
-            "pred": pred,
-        })
+    # Predict in chunks: given a LIST source, Ultralytics sizes its warmup batch
+    # to the whole list, so passing all 2,095 BAMBI Frames test images at once
+    # asks for ~12.8 GiB and OOMs a 16 GB P100. The 196-image audited split fit
+    # under 1 GiB, which is why this only appeared on the larger dataset.
+    for i in range(0, len(paths), CHUNK):
+        chunk = paths[i:i + CHUNK]
+        results = model.predict(chunk, conf=CONF_FLOOR, imgsz=IMGSZ,
+                                stream=True, verbose=False)
+        for path, r in zip(chunk, results):
+            pred = [[round(x1, 6), round(y1, 6), round(x2, 6), round(y2, 6), round(c, 6)]
+                    for (x1, y1, x2, y2), c in zip(r.boxes.xyxyn.tolist(),
+                                                   r.boxes.conf.tolist())]
+            pred.sort(key=lambda b: -b[4])
+            images.append({
+                "name": path.name,
+                "group": extract_group_key(path.name),
+                "gt": load_gt(lab_dir, path.stem),
+                "pred": pred,
+            })
 
     out_dir = ROOT / "predictions" 
     out_dir.mkdir(parents=True, exist_ok=True)
