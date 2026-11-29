@@ -18,6 +18,15 @@ ROOT = Path(__file__).parent / "dataset"
 PINNED = set(json.load(open(ROOT / "split_manifest.json"))["force_train_groups"])
 
 def group(name):
+    """Map an image file name to its source recording (video or flight).
+
+    Args:
+        name (str): Image file name.
+
+    Returns:
+        str: The group key: the name without extension, Roboflow suffix and
+        frame number; all vlcsnap images form one group.
+    """
     s = re.sub(r'\.(jpg|png)$', '', name, flags=re.I)
     s = re.sub(r'_(jpg|png)\.rf\.[A-Za-z0-9]+$', '', s)
     if s.startswith('vlcsnap'):

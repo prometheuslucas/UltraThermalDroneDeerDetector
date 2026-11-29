@@ -59,6 +59,7 @@ def load_gt(lab_dir, stem):
 
 
 def main():
+    """Write one run's test predictions as a JSON dump for the shared scorer."""
     if len(sys.argv) != 3:
         sys.exit("usage: python export_predictions.py <run-name> <variant-label>")
     run, variant = sys.argv[1], sys.argv[2]

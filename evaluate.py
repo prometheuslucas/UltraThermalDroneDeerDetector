@@ -123,6 +123,15 @@ def load_predictions(path):
 
 
 def iou(a, b):
+    """Intersection over union of two boxes.
+
+    Args:
+        a (Sequence[float]): Box as (x1, y1, x2, y2).
+        b (Sequence[float]): Box as (x1, y1, x2, y2), same units as `a`.
+
+    Returns:
+        float: IoU in [0, 1]; 0 when the boxes do not overlap.
+    """
     ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
     ix2, iy2 = min(a[2], b[2]), min(a[3], b[3])
     iw, ih = max(0.0, ix2 - ix1), max(0.0, iy2 - iy1)
@@ -156,6 +165,17 @@ def match(gt_boxes, preds, conf):
 
 
 def totals(gt, preds, conf):
+    """Sum TP, FP and FN over all test images at one confidence threshold.
+
+    Args:
+        gt (dict): Image name -> list of ground-truth boxes.
+        preds (dict): Image name -> predictions (score, x1, y1, x2, y2),
+            sorted by descending score.
+        conf (float): Confidence threshold.
+
+    Returns:
+        tuple: (TP, FP, FN) over the whole split.
+    """
     tp = fp = fn = 0
     for name, boxes in gt.items():
         a, b, c = match(boxes, preds.get(name, []), conf)
@@ -164,12 +184,23 @@ def totals(gt, preds, conf):
 
 
 def prf(tp, fp, fn):
+    """Precision, recall and F1 from counts (0 where undefined).
+
+    Args:
+        tp (int): True positives.
+        fp (int): False positives.
+        fn (int): False negatives.
+
+    Returns:
+        tuple: (precision, recall, F1).
+    """
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
     return p, r, (2 * p * r / (p + r) if p + r else 0.0)
 
 
 def main():
+    """Evaluate one run on the test split: max-F1 operating point and per-group table."""
     if len(sys.argv) != 2:
         sys.exit("usage: python evaluate.py <run-name>")
     run = sys.argv[1]

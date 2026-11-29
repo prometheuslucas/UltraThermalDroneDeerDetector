@@ -31,6 +31,17 @@ VARIANTS = {
 
 
 def run_one(variant, seed, args):
+    """Train one variant with one seed and validate best.pt on the test split.
+
+    Args:
+        variant (str): Key of VARIANTS.
+        seed (int): Training seed.
+        args (argparse.Namespace): Image size, batch size, device and output folder.
+
+    Returns:
+        dict: Variant, seed, parameter count, Ultralytics test metrics,
+        training minutes and the path of best.pt.
+    """
     spec, epochs = VARIANTS[variant]
     tag = f"{variant}_seed{seed}"
     model = YOLO(spec)
@@ -57,6 +68,7 @@ def run_one(variant, seed, args):
 
 
 def main():
+    """Train all chosen variants and seeds, write results.csv and print mean ± std."""
     p = argparse.ArgumentParser()
     p.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=list(VARIANTS))
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
@@ -79,6 +91,7 @@ def main():
 
     # mean +- sample stdev across seeds; a single seed is labelled n=1, not given a spread
     def agg(rs, k):
+        """Format metric `k` over the runs `rs` as mean ± sample std (or n=1)."""
         xs = [r[k] for r in rs]
         return f"{statistics.mean(xs):.3f} ± {statistics.stdev(xs):.3f}" if len(xs) > 1 \
             else f"{xs[0]:.3f} (n=1)"
