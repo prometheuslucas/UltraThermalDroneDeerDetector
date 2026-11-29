@@ -4,7 +4,7 @@ Comparison side of the project *KI-gestützte Erkennung von Wildtieren in
 Wärmebildern von Drohnen* (MLDL, TH Köln): what does a deer detector built from
 scratch by a student achieve compared with company-built Ultralytics models?
 The from-scratch detector lives in the companion repository
-**ThermalDroneDeerDetector**; this repository trains Ultralytics YOLO26
+[**ThermalDroneDeerDetector**](https://github.com/prometheuslucas/ThermalDroneDeerDetector); this repository trains Ultralytics YOLO26
 (Jocher et al., 2026) on exactly the same split and dumps its predictions, so
 that both are scored by one shared scorer (`compare_predictions.py` there).
 Same data, same split, 7 seeds each, every model at its own best threshold. Method, data and results are described in
@@ -33,7 +33,7 @@ pip install -r requirements-local.txt    # laptop, CPU only
 ## Data
 
 The dataset is not included. The hand-audited dataset is published separately
-on Hugging Face as **Thermal Drone Deer (hand-audited)**, already split and
+on Hugging Face as [**Thermal Drone Deer (hand-audited)**](https://huggingface.co/datasets/prometheuslucas/ThermalDroneDeer), already split and
 with single-class labels; it is the split exported by the companion repository
 (`scripts/export_for_ultralytics.py`).
 `prepare_labels.py` applies the single-class policy (deer and roe deer become
