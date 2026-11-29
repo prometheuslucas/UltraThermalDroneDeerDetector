@@ -1,5 +1,5 @@
-# Set this to wherever the dataset lands on the server
-path: /home/ai1803/deers/dataset
+# Absolute path to the exported single-class dataset (see README, 'Paths to set')
+path: REPLACE_WITH_DATASET_PATH
 
 train: train/images
 val: val/images

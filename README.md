@@ -32,11 +32,23 @@ pip install -r requirements-local.txt    # laptop, CPU only
 
 The dataset is not included. It is the split exported by the companion
 repository (`scripts/export_for_ultralytics.py`), with single-class labels.
-Set `path:` in `data.yaml` to where it lies; Ultralytics resolves a relative
-path against its own datasets folder, not against the yaml file.
 `prepare_labels.py` applies the single-class policy (deer and roe deer become
 class 0, persons are dropped) if the labels still carry the original classes.
 The data sources are listed in the companion repository.
+
+## Paths to set
+
+The repository contains no machine-specific paths. Before the first run, fill in:
+
+| File | Setting | Value |
+|---|---|---|
+| `data.yaml` | `path:` (now `REPLACE_WITH_DATASET_PATH`) | Absolute path to the exported dataset, the folder that holds `train/`, `val/` and `test/` |
+
+Every script checks this first (`data_path.py`) and stops with a message if
+the placeholder is still there, the path is relative (Ultralytics would look
+in its own datasets folder instead) or a split's `images/` folder is missing.
+`prepare_labels.py` and `audit_flights.py` expect the dataset in `dataset/`
+inside this repository.
 
 ## Workflow
 
@@ -59,6 +71,7 @@ Other files:
 |---|---|
 | `train_yolo.py` | First version: all variants and seeds in one loop (not used for the reported runs) |
 | `evaluate_ultras.py` | Ultralytics' own test-split validation, as a cross-check |
+| `data_path.py` | Checks the dataset path in `data.yaml` before any script uses it |
 | `audit_flights.py` | Per-flight statistics (deer per image, deer size, brightness, thermal contrast) measured before training; writes `flight_audit.csv` |
 
 ## Sources

@@ -17,6 +17,8 @@ import argparse, csv, statistics, time
 from pathlib import Path
 from ultralytics import YOLO
 
+from data_path import check_data_yaml
+
 ROOT = Path(__file__).parent
 DATA = ROOT / "data.yaml"
 
@@ -63,6 +65,7 @@ def main():
     p.add_argument("--device", default="0")
     p.add_argument("--out", default=str(ROOT / "runs"))
     args = p.parse_args()
+    check_data_yaml()
 
     rows = []
     for variant in args.variants:

@@ -22,9 +22,9 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
 from ultralytics import YOLO
 
+from data_path import check_data_yaml
 from evaluate import extract_group_key, find_best   # one definition, not a copy
 
 ROOT = Path(__file__).resolve().parent
@@ -65,7 +65,7 @@ def main():
     seed_match = re.search(r"seed(\d+)", run)
     seed = seed_match.group(1) if seed_match else "unknown"
 
-    cfg = yaml.safe_load((ROOT / "data.yaml").read_text())
+    cfg = check_data_yaml()
     img_dir = Path(cfg["path"]) / cfg["test"]
     lab_dir = Path(str(img_dir).replace("images", "labels"))
 

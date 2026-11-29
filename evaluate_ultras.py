@@ -2,8 +2,11 @@ from pathlib import Path
 from ultralytics import YOLO
 import sys
 
+from data_path import check_data_yaml
+
 ROOT = Path(__file__).resolve().parent
 run = sys.argv[1]
+check_data_yaml()
 best = ROOT / "runs" / "detect" / "runs" / run / "weights" / "best.pt"
 if best.exists():
     metrics = YOLO(best).val(

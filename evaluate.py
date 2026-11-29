@@ -23,9 +23,10 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-import yaml
 from PIL import Image
 from ultralytics import YOLO
+
+from data_path import check_data_yaml
 
 ROOT = Path(__file__).resolve().parent
 IMGSZ = 640
@@ -82,7 +83,7 @@ def load_ground_truth():
     results. The detector project makes the same split for the same reason -
     do not "unify" these two loaders.
     """
-    cfg = yaml.safe_load((ROOT / "data.yaml").read_text())
+    cfg = check_data_yaml()
     img_dir = Path(cfg["path"]) / cfg["test"]
     lab_dir = Path(str(img_dir).replace("images", "labels"))
 
@@ -172,6 +173,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit("usage: python evaluate.py <run-name>")
     run = sys.argv[1]
+    check_data_yaml()
     best = find_best(run)
 
     # Single pass at the default conf=0.001: the sweep and the AP both need
