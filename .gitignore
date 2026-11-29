@@ -34,11 +34,6 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Handoff prompt carried over from the detector project - reference material
-# for this repo, owned by the other one.
-ULTRALYTICS_HANDOFF.md
-HANDOFF.md
-
 # --- editors / OS ---
 .idea/
 .vscode/
